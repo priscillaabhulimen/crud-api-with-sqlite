@@ -6,6 +6,7 @@ import Randomstring from "randomstring";
 // local
 import sqlGenerator from "./utils/sqlgen.js";
 import fileUtil from "./utils/file.js";
+import fileLogger from "./utils/fileLogger.js"
 
 const db = new Database("./database/chinook.sqlite", { fileMustExist: true });
 
@@ -50,6 +51,7 @@ app.get("/api/artists/:artistId/albums", (req, res) => {
     if (result.length > 0) {
       res.json(result);
     } else {
+      fileLogger.logError("Could not find albums for this artist", "app.js:: {get albums}")
       res.status(404).send("Could not find albums for this artist");
     }
   } catch (e) {
@@ -127,5 +129,5 @@ app.post(
 );
 
 app.listen("3000", () => {
-  console.log("Now listening on port 3000");
+  fileLogger.logEvent("Now listening on port 3000", "app.js:: {app.listen}");
 });
