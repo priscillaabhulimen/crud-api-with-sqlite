@@ -5,6 +5,7 @@ import express from "express";
 // import sqlGenerator from "./utils/sqlgen.js";
 // import fileUtil from "./utils/file.js";
 import artistRouter from "./routers/artist.js";
+import albumRouter from "./routers/album.js";
 import themeRouter from "./routers/themes.js";
 
 const app = express();
@@ -13,6 +14,7 @@ app.use(express.static("_FrontendStarterFiles"));
 // ROUTERS
 app.use("/api/artists", artistRouter);
 app.use("/api/themes", themeRouter);
+app.use("/api/albums", albumRouter);
 
 
 // // GET ALBUMS
@@ -26,23 +28,6 @@ app.use("/api/themes", themeRouter);
 //     } else {
 //       fileLogger.logError("Could not find albums for this artist", "app.js:: {get albums}")
 //       res.status(404).send("Could not find albums for this artist");
-//     }
-//   } catch (e) {
-//     console.log(e);
-//     res.status(500).send("Something went wrong");
-//   }
-// });
-
-// // GET TRACKS
-// app.get("/api/albums/:albumId/tracks", (req, res) => {
-//   try {
-//     const statement = db.prepare("SELECT * FROM tracks WHERE AlbumId = ?");
-//     const result = statement.all(req.params.albumId);
-
-//     if (result.length > 0) {
-//       res.json(result);
-//     } else {
-//       res.status(404).send("Could not find tracks for this album");
 //     }
 //   } catch (e) {
 //     console.log(e);

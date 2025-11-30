@@ -10,7 +10,7 @@ const logError = (message, src) => {
     errorData.source = src;
   }
 
-  let msg = `[${now}]: ${JSON.stringify(errorData, null, 3)}`;
+  let msg = `[${now}]: ${JSON.stringify(errorData, null, 3)}\n\n`;
 
   fs.appendFile("./logs/errors.log", msg, (err) => {
     if (err) {
@@ -28,7 +28,7 @@ const logEvent = (message, src) => {
   if (src) {
     eventData.src = src;
   }
-  let msg = `[${now}]: ${JSON.stringify(eventData, null, 3)}\n`;
+  let msg = `[${now}]: ${JSON.stringify(eventData, null, 3)}\n\n`;
 
   fs.appendFile("./logs/events.log", msg, (err) => {
     if (err) {

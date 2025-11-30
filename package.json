@@ -20,6 +20,7 @@
   "homepage": "https://github.com/NSCC-ITC-Fall2025-INET5010-700-MCa/finalassignment-phase2-priscillaabhulimen#readme",
   "dependencies": {
     "better-sqlite3": "^12.4.6",
+    "celebrate": "^15.0.3",
     "express": "^5.1.0",
     "multer": "^2.0.2",
     "randomstring": "^1.3.1"
