@@ -13,7 +13,7 @@ router.get("/:albumId/tracks", (req, res) => {
     if (result.length > 0) {
       res.json(result);
     } else {
-      res.json([]);
+      res.send("Could not find tracks for this album");
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/albums.js:: get album tracks");

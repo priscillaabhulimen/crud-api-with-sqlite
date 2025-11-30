@@ -42,7 +42,7 @@ router.get("/search/:searchQuery", (req, res) => {
 // GET ARTIST ALBUMS
 router.get("/:artistId/albums", (req, res) => {
   try {
-    const statement = db.prepare("SELECT * FROM tracks WHERE AlbumId=?;");
+    const statement = db.prepare("SELECT * FROM albums WHERE ArtistId=?;");
     const result = statement.all(req.params.artistId);
 
     if (result.length > 0) {
