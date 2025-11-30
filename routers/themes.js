@@ -1,14 +1,18 @@
 import express from "express";
 import { db } from "../utils/database.js";
 
-import fileLogger from "../utils/fileLogger.js"
+import fileLogger from "../utils/fileLogger.js";
+import sqlGen from "../utils/sqlgen.js";
 
 const router = express.Router();
 
 // GET THEMES
 router.get("/", (_, res) => {
   try {
-    const statement = db.prepare("SELECT * FROM themes");
+    const { sql } = sqlGen.read({
+      table: "themes",
+    });
+    const statement = db.prepare(sql);
     const result = statement.all();
 
     if (result.length > 0) {

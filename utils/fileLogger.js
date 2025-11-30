@@ -1,4 +1,4 @@
-import fs from "fs";
+import fileUtil from "./file.js"
 
 const logError = (message, src) => {
   let now = new Date().toLocaleString();
@@ -12,11 +12,11 @@ const logError = (message, src) => {
 
   let msg = `[${now}]: ${JSON.stringify(errorData, null, 3)}\n\n`;
 
-  fs.appendFile("./logs/errors.log", msg, (err) => {
-    if (err) {
-      console.log("error in the appendFile method", err);
-    }
-  });
+  fileUtil.appendFile({
+    path: "./logs/errors.log",
+    msg: msg,
+  })
+  
 };
 
 const logEvent = (message, src) => {
@@ -30,11 +30,10 @@ const logEvent = (message, src) => {
   }
   let msg = `[${now}]: ${JSON.stringify(eventData, null, 3)}\n\n`;
 
-  fs.appendFile("./logs/events.log", msg, (err) => {
-    if (err) {
-      console.log("error in the appendFile method", err);
-    }
-  });
+  fileUtil.appendFile({
+    path: "./logs/events.log",
+    msg: msg,
+  })
 };
 
 /**

@@ -14,6 +14,18 @@ function deleteFile(filePath) {
   }
 }
 
+function appendFile({msg, path}) {
+  try {
+    fs.appendFile(path, msg, (err) => {
+    if (err) {
+      console.log("error in the appendFile method", err);
+    }
+  });
+
+  } catch(e) {}
+}
+
 export default {
   deleteFile,
+  appendFile,
 };

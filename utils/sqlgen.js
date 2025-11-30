@@ -1,4 +1,4 @@
-function generateCreateStatement(reqBody, table) {
+function create({ table }) {
   const columns = [];
   const values = [];
   for (const key in reqBody) {
@@ -16,7 +16,41 @@ function generateCreateStatement(reqBody, table) {
   };
 }
 
-function generateUpdateStatement(pkCol, reqBody, table) {
+function read({
+  table,
+  selectedCols = [],
+  filterCols = [],
+  searchableCols = [],
+}) {
+  const selectedColStr =
+    selectedCols.length <= 0 ? "*" : selectedCols.join(", ");
+
+  let filters;
+
+  if (filterCols.length > 0) {
+    filters = filterCols.map(
+      (col) =>
+        `${col} ${
+          searchableCols.length && searchableCols.includes(col) ? "LIKE" : "="
+        } ?`
+    );
+  }
+
+  let sql = `SELECT ${selectedColStr} FROM ${table}`;
+
+  if (filters) {
+    sql += ` WHERE ${filters.join(" AND ")}`;
+  }
+
+  sql += ";";
+
+  return {
+    sql,
+    filters,
+  };
+}
+
+function update({table, pkCol, reqBody}) {
   const columns = [];
   const values = [];
   for (const key in reqBody) {
@@ -34,32 +68,17 @@ function generateUpdateStatement(pkCol, reqBody, table) {
   };
 }
 
-function generateGetAllStatement(table, { columns = [] }) {
-  const sql = `SELECT ${
-    columns.length ? "*" : columns.join(", ")
-  } FROM ${table};`;
+function remove(pkCol, table) {
+  const sql = `DELETE FROM ${table} WHERE ${pkCol}=?;`;
 
   return {
     sql,
-  };
-}
-
-function generateGetByFilterStatement(table, fkCol, { columns = [] }) {
-  const baseSql = generateGetAllStatement(table, { columns: columns }).replace(
-    /;$/,
-    ""
-  );
-  const filter = fkCol ? ` WHERE ${fkCol}=?` : "";
-
-  const sql = baseSql + filter + ";";
-
-  return {
-    sql,
+    values,
   };
 }
 
 export default {
-  generateCreateStatement,
-  generateGetAllStatement,
-  generateUpdateStatement,
+  create,
+  read,
+  update,
 };

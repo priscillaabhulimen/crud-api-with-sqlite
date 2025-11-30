@@ -18,6 +18,5 @@ const upload = multer({ storage: storage });
  * Export of a multer middleware to handle uploads
  * @constructor
  */
-export default {
-    upload
-}
+export default 
+  upload
