@@ -160,7 +160,7 @@ router.delete(
       const result = statement.run(req.params.artistId);
 
       if (result) {
-        res.status(201).json(result);
+          res.status(204).send();
       } else {
         res.status(404).send("Could not delete artist");
       }
