@@ -1,14 +1,19 @@
 import { Joi } from "celebrate";
 
 const artistFields = {
-    Name: Joi.string(120)
+    Name: Joi.string().max(120)
 }
 
-export const createEmployeeFields = Joi.object({
+const createArtistFields = Joi.object({
     ...artistFields,
     Name: artistFields.Name.required()
 });
 
-export const updateEmployeeFields = Joi.object({
+const updateArtistFields = Joi.object({
     ...artistFields,
 }).min(1);
+
+export default {
+    createArtistFields,
+    updateArtistFields
+}

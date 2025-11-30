@@ -1,4 +1,4 @@
-function create({ table }) {
+function create({ table, reqBody }) {
   const columns = [];
   const values = [];
   for (const key in reqBody) {
@@ -50,7 +50,7 @@ function read({
   };
 }
 
-function update({table, pkCol, reqBody}) {
+function update({table, pkCol, pkVal, reqBody}) {
   const columns = [];
   const values = [];
   for (const key in reqBody) {
@@ -60,7 +60,7 @@ function update({table, pkCol, reqBody}) {
 
   const sql = `UPDATE ${table} SET ${columns
     .map((column) => `${column}=?`)
-    .join(", ")} WHERE ${pkCol}=?;`;
+    .join(", ")} WHERE ${pkCol}=${pkVal};`;
 
   return {
     sql,
@@ -68,12 +68,11 @@ function update({table, pkCol, reqBody}) {
   };
 }
 
-function remove(pkCol, table) {
+function remove({table, pkCol}) {
   const sql = `DELETE FROM ${table} WHERE ${pkCol}=?;`;
 
   return {
     sql,
-    values,
   };
 }
 
@@ -81,4 +80,5 @@ export default {
   create,
   read,
   update,
+  remove,
 };
