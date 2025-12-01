@@ -3,6 +3,7 @@ import { db } from "../utils/database.js";
 import { celebrate, Segments } from "celebrate";
 
 import fileLogger from "../utils/fileLogger.js";
+import fileUtil from "../utils/file.js"
 import sqlGen from "../utils/sqlgen.js";
 import upload from "../utils/upload.js";
 import schema from "../utils/schemas/album.js";
