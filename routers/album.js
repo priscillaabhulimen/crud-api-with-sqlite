@@ -44,10 +44,10 @@ router.get("/:albumId", (req, res) => {
     if (result) {
       res.json(result);
     } else {
-      res.json([]);
+      res.status(404).send();
     }
   } catch (e) {
-    fileLogger.logError(e.message, "routers/albums.js:: get album tracks");
+    fileLogger.logError(e.message, "routers/albums.js:: get album by id");
     res.status(500).send("Something went wrong");
   }
 });
@@ -170,7 +170,7 @@ router.delete(
         }
       
     } catch (e) {
-      fileLogger.logError(e, "routers/artists.js:: update album");
+      fileLogger.logError(e, "routers/artists.js:: delete album");
       res.status(500).send("Something went wrong");
     }
   }
