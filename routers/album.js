@@ -111,6 +111,15 @@ router.post(
   celebrate({ [Segments.BODY]: schema.createAlbumFields }),
   (req, res) => {
     try {
+      if (req.body.ArtistId) {
+        const artistResult = _checkArtistIdInUpdateRequest(req.body.ArtistId);
+
+        if (!artistResult) {
+          res.status(404).send("Artist not found");
+          return;
+        }
+      }
+      
       const { sql, values } = sqlGen.create({
         table: "albums",
         reqBody: req.body,
@@ -136,14 +145,16 @@ router.patch(
   celebrate({ [Segments.BODY]: schema.updateAlbumFields }),
   (req, res) => {
     try {
-      const artistResult = _checkArtistIdInUpdateRequest(req.body.ArtistId);
+      if (req.body.ArtistId) {
+        const artistResult = _checkArtistIdInUpdateRequest(req.body.ArtistId);
+
+        if (!artistResult) {
+          res.status(404).send("Artist not found");
+          return;
+        }
+      }
 
       const albumResult = _checkAlbumId(req.params.albumId);
-
-      if (!artistResult) {
-        res.status(404).send("Artist not found");
-        return;
-      }
 
       if (!albumResult) {
         res.status(404).send("Album not found");

@@ -14,6 +14,15 @@ router.post(
   celebrate({ [Segments.BODY]: schema.createTrackFields }),
   (req, res) => {
     try {
+      if(req.body.AlbumId){
+        const albumResult = _checkAlbumId(req.body.AlbumId);
+        
+        if (!albumResult) {
+          res.status(404).send("Album not found");
+          return;
+        }
+      }
+
       const { sql, values } = sqlGen.create({
         table: "tracks",
         reqBody: req.body,
@@ -57,20 +66,22 @@ router.get("/:trackId", (req, res) => {
 // UPDATE TRACK
 router.patch(
   "/:trackId",
-  celebrate({ [Segments.BODY]: schema.createTrackFields }),
+  celebrate({ [Segments.BODY]: schema.updateTrackFields }),
   (req, res) => {
     try {
-      const albumResult = _checkAlbumId(req.body.AlbumId);
+      if(req.body.AlbumId){
+        const albumResult = _checkAlbumId(req.body.AlbumId);
+        
+        if (!albumResult) {
+          res.status(404).send("Album not found");
+          return;
+        }
+      }
 
       const trackResult = _checkTrackId(req.params.trackId);
 
       if (!trackResult) {
         res.status(404).send("Track not found");
-        return;
-      }
-
-      if (!albumResult) {
-        res.status(404).send("Album not found");
         return;
       }
 
