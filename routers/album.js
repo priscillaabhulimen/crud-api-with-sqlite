@@ -13,7 +13,7 @@ const router = express.Router();
 // GET TRACKS
 router.get("/:albumId/tracks", (req, res) => {
   try {
-    const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
+    const albumResult = _checkAlbumId(req.params.albumId);
 
     if (!albumResult) {
       res.status(404).send([]);
@@ -65,7 +65,7 @@ router.post("/:albumId/albumart", upload.single("albumart"), (req, res) => {
     // GET CURRENT IMAGE AND DELETE
     _handleCurrentImage(req.params.albumId);
 
-    const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
+    const albumResult = _checkAlbumId(req.params.albumId);
 
     if (!albumResult) {
       res.status(404).send("Album not found");
@@ -138,7 +138,7 @@ router.patch(
     try {
       const artistResult = _checkArtistIdInUpdateRequest(req.body.ArtistId);
 
-      const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
+      const albumResult = _checkAlbumId(req.params.albumId);
 
       if (!artistResult) {
         res.status(404).send("Artist not found");
@@ -175,7 +175,7 @@ router.patch(
 // DELETE ALBUM
 router.delete("/:albumId", (req, res) => {
   try {
-    const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
+    const albumResult = _checkAlbumId(req.params.albumId);
 
     if (!albumResult) {
       res.status(404).send("Album not found");
@@ -232,14 +232,14 @@ function _checkArtistIdInUpdateRequest(artistId) {
   return result;
 }
 
-function _checkAlbumIdInUpdateRequest(albumId) {
+function _checkAlbumId(albumId) {
   const { sql } = sqlGen.read({
     table: "albums",
     filterCols: ["AlbumId"],
   });
 
   const statement = db.prepare(sql);
-  const result = statement.get(artistId);
+  const result = statement.get(albumId);
 
   return result;
 }
