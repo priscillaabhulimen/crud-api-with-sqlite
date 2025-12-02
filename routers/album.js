@@ -172,7 +172,7 @@ router.patch(
       const { changes } = statement.run(values);
 
       if (changes) {
-        res.json(changes);
+        res.status(204).send();
       } else {
         throw new Error("Could not perform UPDATE");
       }

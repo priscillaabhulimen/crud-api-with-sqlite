@@ -94,7 +94,7 @@ router.patch(
       const { changes } = db.prepare(sql).run(values);
 
       if (changes) {
-        res.json(changes);
+        res.status(204).send();
       } else {
         throw new Error("Could not perform UPDATE");
       }
