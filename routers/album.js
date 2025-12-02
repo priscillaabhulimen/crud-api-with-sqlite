@@ -3,7 +3,7 @@ import { db } from "../utils/database.js";
 import { celebrate, Segments } from "celebrate";
 
 import fileLogger from "../utils/fileLogger.js";
-import fileUtil from "../utils/file.js"
+import fileUtil from "../utils/file.js";
 import sqlGen from "../utils/sqlgen.js";
 import upload from "../utils/upload.js";
 import schema from "../utils/schemas/album.js";
@@ -13,6 +13,13 @@ const router = express.Router();
 // GET TRACKS
 router.get("/:albumId/tracks", (req, res) => {
   try {
+    const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
+
+    if (!albumResult) {
+      res.status(404).send([]);
+      return;
+    }
+
     const { sql } = sqlGen.read({
       table: "tracks",
       filterCols: ["AlbumId"],
@@ -23,7 +30,7 @@ router.get("/:albumId/tracks", (req, res) => {
     if (result.length > 0) {
       res.json(result);
     } else {
-      res.json([]);
+      res.status(404).send([]);
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/albums.js:: get album tracks");
@@ -57,6 +64,13 @@ router.post("/:albumId/albumart", upload.single("albumart"), (req, res) => {
   try {
     // GET CURRENT IMAGE AND DELETE
     _handleCurrentImage(req.params.albumId);
+
+    const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
+
+    if (!albumResult) {
+      res.status(404).send("Album not found");
+      return;
+    }
 
     // UPDATE WITH NEW FILE NAME
     let name = req.file.filename;
@@ -122,26 +136,34 @@ router.patch(
   celebrate({ [Segments.BODY]: schema.updateAlbumFields }),
   (req, res) => {
     try {
-      const result = _checkArtistIdInUpdateRequest(req.body.ArtistId);
+      const artistResult = _checkArtistIdInUpdateRequest(req.body.ArtistId);
 
-      if (result) {
-        const { sql, values } = sqlGen.update({
-          table: "albums",
-          pkCol: "AlbumId",
-          pkVal: req.params.albumId,
-          reqBody: req.body,
-        });
+      const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
 
-        const statement = db.prepare(sql);
-        const { changes } = statement.run(values);
+      if (!artistResult) {
+        res.status(404).send("Artist not found");
+        return;
+      }
 
-        if (changes) {
-          res.json(changes);
-        } else {
-          throw new Error("Could not perform UPDATE");
-        }
+      if (!albumResult) {
+        res.status(404).send("Album not found");
+        return;
+      }
+
+      const { sql, values } = sqlGen.update({
+        table: "albums",
+        pkCol: "AlbumId",
+        pkVal: req.params.albumId,
+        reqBody: req.body,
+      });
+
+      const statement = db.prepare(sql);
+      const { changes } = statement.run(values);
+
+      if (changes) {
+        res.json(changes);
       } else {
-        res.status(404).send("Could not find ArtistId");
+        throw new Error("Could not perform UPDATE");
       }
     } catch (e) {
       fileLogger.logError(e, "routers/artists.js:: update album");
@@ -151,30 +173,33 @@ router.patch(
 );
 
 // DELETE ALBUM
-router.delete(
-  "/:albumId",
-  (req, res) => {
-    try {
-        const { sql } = sqlGen.remove({
-          table: "albums",
-          pkCol: "AlbumId",
-        });
+router.delete("/:albumId", (req, res) => {
+  try {
+    const albumResult = _checkAlbumIdInUpdateRequest(req.params.albumId);
 
-        const statement = db.prepare(sql);
-        const result = statement.run(req.params.albumId);
-
-        if (result) {
-          res.status(204).send();
-        } else {
-          res.status(404).send("Could not delete album")
-        }
-      
-    } catch (e) {
-      fileLogger.logError(e, "routers/artists.js:: delete album");
-      res.status(500).send("Something went wrong");
+    if (!albumResult) {
+      res.status(404).send("Album not found");
+      return;
     }
+
+    const { sql } = sqlGen.remove({
+      table: "albums",
+      pkCol: "AlbumId",
+    });
+
+    const statement = db.prepare(sql);
+    const result = statement.run(req.params.albumId);
+
+    if (result) {
+      res.status(204).send();
+    } else {
+      throw new Error("Could not perform DELETE");
+    }
+  } catch (e) {
+    fileLogger.logError(e, "routers/artists.js:: delete album");
+    res.status(500).send("Something went wrong");
   }
-);
+});
 
 // < --------------------- Private methods --------------------- >
 function _handleCurrentImage(albumId) {
@@ -199,6 +224,18 @@ function _checkArtistIdInUpdateRequest(artistId) {
   const { sql } = sqlGen.read({
     table: "artists",
     filterCols: ["ArtistId"],
+  });
+
+  const statement = db.prepare(sql);
+  const result = statement.get(artistId);
+
+  return result;
+}
+
+function _checkAlbumIdInUpdateRequest(albumId) {
+  const { sql } = sqlGen.read({
+    table: "albums",
+    filterCols: ["AlbumId"],
   });
 
   const statement = db.prepare(sql);
