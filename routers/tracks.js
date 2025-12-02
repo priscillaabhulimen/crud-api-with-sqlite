@@ -35,7 +35,8 @@ router.post(
 
 // GET TRACK BY ID
 router.get("/:trackId", (req, res) => {
-  try {const { sql } = sqlGen.read({
+  try {
+    const { sql } = sqlGen.read({
       table: "tracks",
       filterCols: ["TrackId"],
     });
@@ -59,9 +60,9 @@ router.patch(
   celebrate({ [Segments.BODY]: schema.createTrackFields }),
   (req, res) => {
     try {
-      const albumResult = _checkAlbumIdInUpdateRequest(req.body.AlbumId);
+      const albumResult = _checkAlbumId(req.body.AlbumId);
 
-      const trackResult = _checkAlbumId(req.params.trackId);
+      const trackResult = _checkTrackId(req.params.trackId);
 
       if (!trackResult) {
         res.status(404).send("Track not found");
@@ -96,7 +97,7 @@ router.patch(
 // DELETE TRACK
 router.delete("/:trackId", (req, res) => {
   try {
-    const trackResult = _checkAlbumId(req.params.trackId);
+    const trackResult = _checkTrackId(req.params.trackId);
 
     if (!trackResult) {
       res.status(404).send("Track not found");
@@ -121,6 +122,18 @@ router.delete("/:trackId", (req, res) => {
 });
 
 // < --------------------- Private methods --------------------- >
+function _checkAlbumId(albumId) {
+  const { sql } = sqlGen.read({
+    table: "albums",
+    filterCols: ["AlbumId"],
+  });
+
+  const statement = db.prepare(sql);
+  const result = statement.get(albumId);
+
+  return result;
+}
+
 function _checkAlbumIdInUpdateRequest(albumId) {
   const { sql } = sqlGen.read({
     table: "albums",
