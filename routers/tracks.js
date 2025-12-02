@@ -35,8 +35,7 @@ router.post(
 
 // GET TRACK BY ID
 router.get("/:trackId", (req, res) => {
-  try {
-    const { sql } = sqlGen.read({
+  try {const { sql } = sqlGen.read({
       table: "tracks",
       filterCols: ["TrackId"],
     });
@@ -60,24 +59,32 @@ router.patch(
   celebrate({ [Segments.BODY]: schema.createTrackFields }),
   (req, res) => {
     try {
-      const result = _checkAlbumIdInUpdateRequest(req.body.AlbumId);
+      const albumResult = _checkAlbumIdInUpdateRequest(req.body.AlbumId);
 
-      if (!result) {
-        res.status(404).send("Could not find alnum specified");
+      const trackResult = _checkAlbumId(req.params.trackId);
+
+      if (!trackResult) {
+        res.status(404).send("Track not found");
+        return;
+      }
+
+      if (!albumResult) {
+        res.status(404).send("Album not found");
+        return;
+      }
+
+      const { sql, values } = sqlGen.update({
+        table: "tracks",
+        pkCol: "TrackId",
+        pkVal: req.params.trackId,
+        reqBody: req.body,
+      });
+      const { changes } = db.prepare(sql).run(values);
+
+      if (changes) {
+        res.json(changes);
       } else {
-        const { sql, values } = sqlGen.update({
-          table: "tracks",
-          pkCol: "TrackId",
-          pkVal: req.params.trackId,
-          reqBody: req.body,
-        });
-        const { changes } = db.prepare(sql).run(values);
-
-        if (changes) {
-          res.json(changes);
-        } else {
-          throw new Error("Could not perform UPDATE");
-        }
+        throw new Error("Could not perform UPDATE");
       }
     } catch (e) {
       fileLogger.logError(e.message, "routers/tracks.js:: get track by id");
@@ -89,6 +96,13 @@ router.patch(
 // DELETE TRACK
 router.delete("/:trackId", (req, res) => {
   try {
+    const trackResult = _checkAlbumId(req.params.trackId);
+
+    if (!trackResult) {
+      res.status(404).send("Track not found");
+      return;
+    }
+
     const { sql } = sqlGen.remove({
       table: "tracks",
       pkCol: "TrackId",
@@ -96,7 +110,7 @@ router.delete("/:trackId", (req, res) => {
     const result = db.prepare(sql).run(req.params.trackId);
 
     if (result) {
-      res.json(result);
+      res.status(204).send();
     } else {
       throw new Error("Could not perform DELETE");
     }
@@ -115,6 +129,18 @@ function _checkAlbumIdInUpdateRequest(albumId) {
 
   const statement = db.prepare(sql);
   const result = statement.get(albumId);
+
+  return result;
+}
+
+function _checkTrackId(trackId) {
+  const { sql } = sqlGen.read({
+    table: "tracks",
+    filterCols: ["TrackId"],
+  });
+
+  const statement = db.prepare(sql);
+  const result = statement.get(trackId);
 
   return result;
 }
