@@ -16,7 +16,7 @@ router.get("/:albumId/tracks", (req, res) => {
     const albumResult = _checkAlbumId(req.params.albumId);
 
     if (!albumResult) {
-      res.status(404).send([]);
+      res.status(404).send("Could not find album");
       return;
     }
 
@@ -30,7 +30,7 @@ router.get("/:albumId/tracks", (req, res) => {
     if (result.length > 0) {
       res.json(result);
     } else {
-      res.status(404).send([]);
+      res.status(404).send("could not find tracks");
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/albums.js:: get album tracks");
@@ -51,7 +51,7 @@ router.get("/:albumId", (req, res) => {
     if (result) {
       res.json(result);
     } else {
-      res.status(404).send();
+      res.status(404).send("Could not find album");
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/albums.js:: get album by id");
@@ -89,7 +89,7 @@ router.post("/:albumId/albumart", upload.single("albumart"), (req, res) => {
       const { changes } = statement.run(values);
 
       if (!changes) {
-        res.status(404).send();
+        res.status(400).send("Album could not be updated");
       } else {
         res.send({
           ...body,
@@ -172,7 +172,7 @@ router.patch(
       const { changes } = statement.run(values);
 
       if (changes) {
-        res.status(204).send();
+        res.send();
       } else {
         throw new Error("Could not perform UPDATE");
       }

@@ -13,7 +13,7 @@ const createAlbumFields = Joi.object({
 });
 
 const updateAlbumFields = Joi.object({
-    ...albumFields,
+    ...albumFields
 }).min(1);
 
 export default {
