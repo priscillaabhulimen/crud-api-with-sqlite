@@ -14,7 +14,6 @@ const createAlbumFields = Joi.object({
 
 const updateAlbumFields = Joi.object({
     ...albumFields,
-    // ArtistId: Joi.any().forbidden(),
 }).min(1);
 
 export default {

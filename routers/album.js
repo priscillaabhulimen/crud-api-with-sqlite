@@ -112,14 +112,14 @@ router.post(
   (req, res) => {
     try {
       if (req.body.ArtistId) {
-        const artistResult = _checkArtistIdInUpdateRequest(req.body.ArtistId);
+        const artistResult = _checkArtistId(req.body.ArtistId);
 
         if (!artistResult) {
           res.status(404).send("Artist not found");
           return;
         }
       }
-      
+
       const { sql, values } = sqlGen.create({
         table: "albums",
         reqBody: req.body,
@@ -146,7 +146,7 @@ router.patch(
   (req, res) => {
     try {
       if (req.body.ArtistId) {
-        const artistResult = _checkArtistIdInUpdateRequest(req.body.ArtistId);
+        const artistResult = _checkArtistId(req.body.ArtistId);
 
         if (!artistResult) {
           res.status(404).send("Artist not found");
@@ -231,7 +231,7 @@ function _handleCurrentImage(albumId) {
   }
 }
 
-function _checkArtistIdInUpdateRequest(artistId) {
+function _checkArtistId(artistId) {
   const { sql } = sqlGen.read({
     table: "artists",
     filterCols: ["ArtistId"],

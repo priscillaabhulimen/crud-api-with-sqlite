@@ -18,7 +18,7 @@ router.get("/", (_, res) => {
     if (result.length > 0) {
       res.json(result);
     } else {
-      res.json([]);
+      res.status(404).json([]);
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/artists.js:: get artists");
@@ -42,7 +42,7 @@ router.get("/search/:searchQuery", (req, res) => {
     if (result.length > 0) {
       res.json(result);
     } else {
-      res.json([]);
+      res.status(404).json([]);
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/artists.js:: search artists");
@@ -63,7 +63,7 @@ router.get("/:artistId", (req, res) => {
     if (result) {
       res.json(result);
     } else {
-      res.status(404).json();
+      res.status(404).send("Could not find Artist");
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/artists.js:: get artist albums");
@@ -74,6 +74,15 @@ router.get("/:artistId", (req, res) => {
 // GET ARTIST ALBUMS
 router.get("/:artistId/albums", (req, res) => {
   try {
+    if (req.params.artistId) {
+      const artistResult = _checkArtistId(req.params.artistId);
+
+      if (!artistResult) {
+        res.status(404).send("Artist not found");
+        return;
+      }
+    }
+
     const { sql } = sqlGen.read({
       table: "albums",
       filterCols: ["ArtistId"],
@@ -84,7 +93,7 @@ router.get("/:artistId/albums", (req, res) => {
     if (result.length > 0) {
       res.json(result);
     } else {
-      res.json([]);
+      res.status(404).json([]);
     }
   } catch (e) {
     fileLogger.logError(e.message, "routers/artists.js:: get artist albums");
@@ -100,7 +109,7 @@ router.post(
     try {
       const { sql, values } = sqlGen.create({
         table: "artists",
-        reqBody: req.body
+        reqBody: req.body,
       });
 
       const statement = db.prepare(sql);
@@ -124,11 +133,20 @@ router.patch(
   celebrate({ [Segments.BODY]: schema.updateArtistFields }),
   (req, res) => {
     try {
+      if (req.params.artistId) {
+        const artistResult = _checkArtistId(req.params.artistId);
+
+        if (!artistResult) {
+          res.status(404).send("Artist not found");
+          return;
+        }
+      }
+
       const { sql, values } = sqlGen.update({
         table: "artists",
         pkCol: "ArtistId",
         pkVal: req.params.artistId,
-        reqBody: req.body
+        reqBody: req.body,
       });
 
       const statement = db.prepare(sql);
@@ -147,28 +165,45 @@ router.patch(
 );
 
 // DELETE ARTIST
-router.delete(
-  "/:artistId",
-  (req, res) => {
-    try {
-      const { sql } = sqlGen.remove({
-        table: "artists",
-        pkCol: "ArtistId"
-      });
+router.delete("/:artistId", (req, res) => {
+  try {
+    if (req.params.artistId) {
+      const artistResult = _checkArtistId(req.params.artistId);
 
-      const statement = db.prepare(sql);
-      const result = statement.run(req.params.artistId);
-
-      if (result) {
-          res.status(204).send();
-      } else {
-        res.status(404).send("Could not delete artist");
+      if (!artistResult) {
+        res.status(404).send("Artist not found");
+        return;
       }
-    } catch (e) {
-      fileLogger.logError(e.message, "routers/artists.js:: delete artist");
-      res.status(500).send("Something went wrong");
     }
+    const { sql } = sqlGen.remove({
+      table: "artists",
+      pkCol: "ArtistId",
+    });
+
+    const statement = db.prepare(sql);
+    const result = statement.run(req.params.artistId);
+
+    if (result) {
+      res.status(204).send();
+    } else {
+      res.status(404).send("Could not delete artist");
+    }
+  } catch (e) {
+    fileLogger.logError(e.message, "routers/artists.js:: delete artist");
+    res.status(500).send("Something went wrong");
   }
-);
+});
+
+function _checkArtistId(artistId) {
+  const { sql } = sqlGen.read({
+    table: "artists",
+    filterCols: ["ArtistId"],
+  });
+
+  const statement = db.prepare(sql);
+  const result = statement.get(artistId);
+
+  return result;
+}
 
 export default router;
