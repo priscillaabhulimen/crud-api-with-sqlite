@@ -94,7 +94,7 @@ router.patch(
       const { changes } = db.prepare(sql).run(values);
 
       if (changes) {
-        res.json(changes);
+        res.status(204).send();
       } else {
         throw new Error("Could not perform UPDATE");
       }
@@ -134,18 +134,6 @@ router.delete("/:trackId", (req, res) => {
 
 // < --------------------- Private methods --------------------- >
 function _checkAlbumId(albumId) {
-  const { sql } = sqlGen.read({
-    table: "albums",
-    filterCols: ["AlbumId"],
-  });
-
-  const statement = db.prepare(sql);
-  const result = statement.get(albumId);
-
-  return result;
-}
-
-function _checkAlbumIdInUpdateRequest(albumId) {
   const { sql } = sqlGen.read({
     table: "albums",
     filterCols: ["AlbumId"],

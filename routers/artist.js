@@ -153,7 +153,7 @@ router.patch(
       const { changes } = statement.run(values);
 
       if (changes) {
-        res.send();
+        res.status(204).send();
       } else {
         throw new Error("Could not perform UPDATE");
       }
