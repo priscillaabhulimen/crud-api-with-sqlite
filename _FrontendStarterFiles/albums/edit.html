@@ -122,7 +122,7 @@
                         })
                         .then(async response => {
                             switch(response.status){
-                                case 204: {
+                                case 200: {
                                     await showModalMessage("Success", `Album successfully updated`);
                                     window.location.href = "/";
                                     break;
