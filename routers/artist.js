@@ -15,11 +15,8 @@ router.get("/", (_, res) => {
     const statement = db.prepare(sql);
     const result = statement.all();
 
-    if (result.length > 0) {
-      res.json(result);
-    } else {
-      res.status(404).json([]);
-    }
+    res.json(result || []);
+
   } catch (e) {
     fileLogger.logError(e.message, "routers/artists.js:: get artists");
     res.status(500).send("Something went wrong");
@@ -39,11 +36,7 @@ router.get("/search/:searchQuery", (req, res) => {
     const statement = db.prepare(sql);
     const result = statement.all(searchQuery);
 
-    if (result.length > 0) {
-      res.json(result);
-    } else {
-      res.status(404).json([]);
-    }
+    res.json(result || []);
   } catch (e) {
     fileLogger.logError(e.message, "routers/artists.js:: search artists");
     res.status(500).send("Something went wrong");
@@ -90,11 +83,8 @@ router.get("/:artistId/albums", (req, res) => {
     const statement = db.prepare(sql);
     const result = statement.all(req.params.artistId);
 
-    if (result.length > 0) {
-      res.json(result);
-    } else {
-      res.status(404).json([]);
-    }
+    res.json(result || []);
+
   } catch (e) {
     fileLogger.logError(e.message, "routers/artists.js:: get artist albums");
     res.status(500).send("Something went wrong");

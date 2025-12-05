@@ -26,12 +26,9 @@ router.get("/:albumId/tracks", (req, res) => {
     });
     const statement = db.prepare(sql);
     const result = statement.all(req.params.albumId);
+    
+    res.json(result || []);
 
-    if (result.length > 0) {
-      res.json(result);
-    } else {
-      res.status(404).send("could not find tracks");
-    }
   } catch (e) {
     fileLogger.logError(e.message, "routers/albums.js:: get album tracks");
     res.status(500).send("Something went wrong");

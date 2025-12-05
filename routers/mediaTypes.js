@@ -15,11 +15,8 @@ router.get("/", (_, res) => {
     const statement = db.prepare(sql);
     const result = statement.all();
 
-    if (result.length > 0) {
-      res.json(result);
-    } else {
-      res.status(404).send([]);
-    }
+    res.json(result || []);
+
   } catch (e) {
     fileLogger.logError(e.message, "routers/themes.js:: get themes");
     res.status(500).send("Something went wrong");
