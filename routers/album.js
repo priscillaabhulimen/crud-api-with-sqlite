@@ -88,10 +88,7 @@ router.post("/:albumId/albumart", upload.single("albumart"), (req, res) => {
       if (!changes) {
         res.status(400).send("Album could not be updated");
       } else {
-        res.send({
-          ...body,
-          message: "File uploaded successfully",
-        });
+        res.status(204).send();
       }
     } else {
       res.statusCode(422).send();
