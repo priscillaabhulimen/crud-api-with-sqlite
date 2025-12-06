@@ -1,12 +1,11 @@
 import express from "express";
-export { errors } from "celebrate";
+import { errors } from "celebrate";
 
 import artistRouter from "./routers/artist.js";
 import albumRouter from "./routers/album.js";
 import themeRouter from "./routers/themes.js";
 import tracksRouter from "./routers/tracks.js";
 import mediaTypeRouter from "./routers/mediaTypes.js";
-import { errors } from "celebrate";
 
 const app = express();
 app.use(express.static("_FrontendStarterFiles"));
