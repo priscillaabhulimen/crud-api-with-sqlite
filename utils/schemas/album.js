@@ -1,7 +1,7 @@
 import { Joi } from "celebrate";
 
 const albumFields = {
-    Title: Joi.string().max(50),
+    Title: Joi.string().max(200),
     ArtistId: Joi.number().integer(),
     ReleaseYear: Joi.number().integer(),
 }
