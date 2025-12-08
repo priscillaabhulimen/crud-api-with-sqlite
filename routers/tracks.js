@@ -23,6 +23,24 @@ router.post(
         }
       }
 
+      if(req.body.GenreId){
+        const genreResult = _checkGenreId(req.body.GenreId);
+        
+        if (!genreResult) {
+          res.status(404).send("Genre not found");
+          return;
+        }
+      }
+
+      if(req.body.MediaTypeId){
+        const mediaTypeResult = _checkMediaTypeId(req.body.MediaTypeId);
+        
+        if (!mediaTypeResult) {
+          res.status(404).send("Media Type not found");
+          return;
+        }
+      }
+
       const { sql, values } = sqlGen.create({
         table: "tracks",
         reqBody: req.body,
@@ -74,6 +92,24 @@ router.patch(
         
         if (!albumResult) {
           res.status(404).send("Album not found");
+          return;
+        }
+      }
+
+      if(req.body.GenreId){
+        const genreResult = _checkGenreId(req.body.GenreId);
+        
+        if (!genreResult) {
+          res.status(404).send("Genre not found");
+          return;
+        }
+      }
+
+      if(req.body.MediaTypeId){
+        const mediaTypeResult = _checkMediaTypeId(req.body.MediaTypeId);
+        
+        if (!mediaTypeResult) {
+          res.status(404).send("Media Type not found");
           return;
         }
       }
@@ -153,6 +189,30 @@ function _checkTrackId(trackId) {
 
   const statement = db.prepare(sql);
   const result = statement.get(trackId);
+
+  return result;
+}
+
+function _checkMediaTypeId(mediaTypeId) {
+  const { sql } = sqlGen.read({
+    table: "media_types",
+    filterCols: ["MediaTypeId"],
+  });
+
+  const statement = db.prepare(sql);
+  const result = statement.get(mediaTypeId);
+
+  return result;
+}
+
+function _checkGenreId(genreId) {
+  const { sql } = sqlGen.read({
+    table: "genres",
+    filterCols: ["GenreId"],
+  });
+
+  const statement = db.prepare(sql);
+  const result = statement.get(genreId);
 
   return result;
 }
